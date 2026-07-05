@@ -10,7 +10,7 @@
 </div>
 
 <div class="admin-card" style="max-width:480px">
-    <form asp-action="Create" method="post">
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
         @Html.AntiForgeryToken()
 
         <label>Name</label>
@@ -34,6 +34,11 @@
 
         <label>Description</label>
         <textarea asp-for="Description" rows="3"></textarea>
+        <label>Collection Image</label>
+
+        <input asp-for="CoverImage" type="file" accept="image/*" />
+
+        <span asp-validation-for="CoverImage"></span>
 
         <div style="display:flex;gap:20px;margin-bottom:16px">
             <label style="display:flex;align-items:center;gap:8px;margin:0">

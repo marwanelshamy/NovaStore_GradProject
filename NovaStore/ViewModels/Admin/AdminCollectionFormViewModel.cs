@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Http;
+using System.ComponentModel.DataAnnotations;
 
 namespace NovaStore.ViewModels.Admin
 {
@@ -22,6 +23,9 @@ namespace NovaStore.ViewModels.Admin
         public string? Description { get; set; }
 
         public string? CoverImageFileName { get; set; }
+
+        // Add this
+        public IFormFile? CoverImage { get; set; }
 
         public bool IsActive { get; set; } = true;
 

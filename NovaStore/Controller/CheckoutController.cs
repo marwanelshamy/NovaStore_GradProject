@@ -127,13 +127,19 @@ namespace NovaStore.Controllers
 
             if (model.PaymentMethod == NovaStore.Models.Enums.PaymentMethod.COD)
             {
+                try { 
                 await _emailService.SendOrderConfirmationAsync(
                     order.ShippingEmail,
                     order.ShippingName,
                     order.Id,
                     order.Total
                 );
-
+                }
+                catch (Exception ex)
+                {
+                    // Email failed but order was placed — log and continue
+                    Console.WriteLine($"Email failed: {ex.Message}");
+                }
                 return RedirectToAction("Confirmation",
                     new { orderNumber = order.OrderNumber });
             }

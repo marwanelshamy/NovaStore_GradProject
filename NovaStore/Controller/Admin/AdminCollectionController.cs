@@ -11,10 +11,13 @@ namespace NovaStore.Controllers.Admin
     public class AdminCollectionController : Controller
     {
         private readonly ApplicationDbContext _db;
-
-        public AdminCollectionController(ApplicationDbContext db)
+        private readonly IWebHostEnvironment _environment;
+        public AdminCollectionController(
+    ApplicationDbContext db,
+    IWebHostEnvironment environment)
         {
             _db = db;
+            _environment = environment;
         }
 
         public async Task<IActionResult> Index()
@@ -48,11 +51,30 @@ namespace NovaStore.Controllers.Admin
             if (!ModelState.IsValid)
                 return View(model);
 
+            // Save uploaded image
+            string? imageName = null;
+
+            if (model.CoverImage != null)
+            {
+                imageName = Guid.NewGuid().ToString() +
+                            Path.GetExtension(model.CoverImage.FileName);
+
+                var folder = Path.Combine(_environment.WebRootPath, "images", "collections");
+
+                Directory.CreateDirectory(folder);
+
+                var filePath = Path.Combine(folder, imageName);
+
+                using var stream = new FileStream(filePath, FileMode.Create);
+                await model.CoverImage.CopyToAsync(stream);
+            }
+
             // If this one is marked "Current", un-mark any other current collection first
             if (model.IsCurrent)
             {
                 var currentOnes = await _db.Collections.Where(c => c.IsCurrent).ToListAsync();
-                foreach (var c in currentOnes) c.IsCurrent = false;
+                foreach (var c in currentOnes)
+                    c.IsCurrent = false;
             }
 
             _db.Collections.Add(new Collection
@@ -62,10 +84,14 @@ namespace NovaStore.Controllers.Admin
                 Season = model.Season,
                 Year = model.Year,
                 Description = model.Description,
-                CoverImageFileName = model.CoverImageFileName,
+
+                // Save the uploaded image filename
+                CoverImageFileName = imageName,
+
                 IsActive = model.IsActive,
                 IsCurrent = model.IsCurrent
             });
+
             await _db.SaveChangesAsync();
 
             return RedirectToAction("Index");
@@ -98,12 +124,47 @@ namespace NovaStore.Controllers.Admin
                 return View(model);
 
             var collection = await _db.Collections.FindAsync(model.Id);
-            if (collection == null) return NotFound();
+
+            if (collection == null)
+                return NotFound();
+
+            // Upload new image if selected
+            if (model.CoverImage != null)
+            {
+                string imageName = Guid.NewGuid().ToString() +
+                                   Path.GetExtension(model.CoverImage.FileName);
+
+                var folder = Path.Combine(_environment.WebRootPath, "images", "collections");
+
+                Directory.CreateDirectory(folder);
+
+                var filePath = Path.Combine(folder, imageName);
+
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await model.CoverImage.CopyToAsync(stream);
+                }
+
+                // Delete old image (optional)
+                if (!string.IsNullOrEmpty(collection.CoverImageFileName))
+                {
+                    var oldImage = Path.Combine(folder, collection.CoverImageFileName);
+
+                    if (System.IO.File.Exists(oldImage))
+                        System.IO.File.Delete(oldImage);
+                }
+
+                collection.CoverImageFileName = imageName;
+            }
 
             if (model.IsCurrent && !collection.IsCurrent)
             {
-                var currentOnes = await _db.Collections.Where(c => c.IsCurrent && c.Id != model.Id).ToListAsync();
-                foreach (var c in currentOnes) c.IsCurrent = false;
+                var currentOnes = await _db.Collections
+                    .Where(c => c.IsCurrent && c.Id != model.Id)
+                    .ToListAsync();
+
+                foreach (var c in currentOnes)
+                    c.IsCurrent = false;
             }
 
             collection.Name = model.Name;
@@ -111,12 +172,12 @@ namespace NovaStore.Controllers.Admin
             collection.Season = model.Season;
             collection.Year = model.Year;
             collection.Description = model.Description;
-            collection.CoverImageFileName = model.CoverImageFileName;
             collection.IsActive = model.IsActive;
             collection.IsCurrent = model.IsCurrent;
 
             await _db.SaveChangesAsync();
-            return RedirectToAction("Index");
+
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]

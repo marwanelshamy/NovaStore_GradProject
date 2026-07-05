@@ -4,18 +4,58 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - NOVA</title>
+
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
- 
+
+    <!-- Add this here -->
+    <style>
+            .promo-bar {
+                overflow: hidden;
+                white-space: nowrap;
+                background: #000;
+                color: #fff;
+                padding: 10px 0;
+            }
+
+            .promo-track {
+                display: inline-flex;
+                gap: 30px;
+                animation: marquee 15s linear infinite;
+                width: max-content;
+            }
+
+            @@keyframes marquee {
+                from {
+                    transform: translateX(0);
+                }
+
+                to {
+                    transform: translateX(-50%);
+                }
+            }
+    </style>
+
 </head>
 <body>
     <div class="promo-bar">
-        <span>Desert Bloom SS25 — Now Live</span>
-        <span class="sep">|</span>
-        <span>Free Shipping Over $150</span>
-        <span class="sep">|</span>
-        <span>Ships in 3–5 Days</span>
+        <div class="promo-track">
+            <span>Desert Bloom SS25 — Now Live</span>
+            <span>|</span>
+            <span>Free Shipping Over $150</span>
+            <span>|</span>
+            <span>Ships in 3–5 Days</span>
+
+            <span>|</span>
+
+            <span>Desert Bloom SS25 — Now Live</span>
+            <span>|</span>
+            <span>Free Shipping Over $150</span>
+            <span>|</span>
+            <span>Ships in 3–5 Days</span>
+        </div>
+    </div>
     </div>
     <header>
         <nav class="navbar">
@@ -59,7 +99,7 @@
                 }
                 <a asp-controller="Cart" asp-action="Index" class="cart-icon" style="color:inherit">
                     <i class="fa fa-bag-shopping"></i>
-                    <span class="cart-count">2</span>
+                    <span class="cart-count">0</span>
                 </a>
             </div>
         </nav>
@@ -143,5 +183,6 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/main.js" asp-append-version="true"></script>
 </body>
 </html>
