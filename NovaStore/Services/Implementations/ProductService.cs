@@ -138,8 +138,11 @@ namespace NovaStore.Services.Implementations
             };
         }
 
-        public async Task<ProductListViewModel> GetShopListAsync(int? categoryId, int? collectionId, string sortBy, int page, int pageSize)
+        public async Task<ProductListViewModel> GetShopListAsync(int? categoryId, int? collectionId, string? searchTerm, string sortBy, int page, int pageSize)
         {
+            page = Math.Max(page, 1);
+            var term = searchTerm?.Trim() ?? "";
+
             var query = _db.Products
                 .Include(p => p.Category)
                 .Include(p => p.Images)
@@ -150,6 +153,17 @@ namespace NovaStore.Services.Implementations
 
             if (collectionId.HasValue)
                 query = query.Where(p => p.CollectionId == collectionId.Value);
+
+            if (!string.IsNullOrWhiteSpace(term))
+            {
+                query = query.Where(p =>
+                    p.Name.Contains(term) ||
+                    p.Slug.Contains(term) ||
+                    (p.Description != null && p.Description.Contains(term)) ||
+                    p.Category.Name.Contains(term) ||
+                    (p.Collection != null && p.Collection.Name.Contains(term)) ||
+                    p.Variants.Any(v => v.SKU.Contains(term) || v.Color.Contains(term) || v.Size.Contains(term)));
+            }
 
             query = sortBy switch
             {
@@ -193,6 +207,7 @@ namespace NovaStore.Services.Implementations
                     Collections = collections,
                     SelectedCategoryId = categoryId,
                     SelectedCollectionId = collectionId,
+                    SearchTerm = string.IsNullOrWhiteSpace(term) ? null : term,
                     SortBy = sortBy,
                     Page = page
                 }

@@ -12,9 +12,9 @@ namespace NovaStore.Controllers
             _productService = productService;
         }
 
-        public async Task<IActionResult> Index(int? categoryId, int? collectionId, string sortBy = "featured", int page = 1)
+        public async Task<IActionResult> Index(int? categoryId, int? collectionId, string? searchTerm, string sortBy = "featured", int page = 1)
         {
-            var model = await _productService.GetShopListAsync(categoryId, collectionId, sortBy, page, pageSize: 9);
+            var model = await _productService.GetShopListAsync(categoryId, collectionId, searchTerm, sortBy, page, pageSize: 9);
             return View(model);
         }
     }

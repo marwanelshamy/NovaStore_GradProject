@@ -7,6 +7,7 @@
 
         public int? SelectedCategoryId { get; set; }
         public int? SelectedCollectionId { get; set; }
+        public string? SearchTerm { get; set; }
         public string SortBy { get; set; } = "featured";
         public int Page { get; set; } = 1;
     }

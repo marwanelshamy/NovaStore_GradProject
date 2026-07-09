@@ -6,8 +6,8 @@
 
 <div class="shop-banner">
     <div class="shop-banner-content">
-        <h1>All Collections</h1>
-        <p>Home &nbsp;/&nbsp; Shop</p>
+        <h1>@(string.IsNullOrWhiteSpace(Model.Filters.SearchTerm) ? "All Collections" : "Search Results")</h1>
+        <p>Home &nbsp;/&nbsp; Shop@(string.IsNullOrWhiteSpace(Model.Filters.SearchTerm) ? "" : $" / {Model.Filters.SearchTerm}")</p>
     </div>
 </div>
 
@@ -19,12 +19,14 @@
             <div class="filter-title">Category</div>
             <div class="filter-options">
                 <a asp-action="Index" asp-route-categoryId="" asp-route-sortBy="@Model.Filters.SortBy"
+                   asp-route-searchTerm="@Model.Filters.SearchTerm"
                    class="filter-option" style="text-decoration:none;color:inherit">
                     All Items <span style="margin-left:auto;color:var(--gray-400)">@Model.TotalCount</span>
                 </a>
                 @foreach (var cat in Model.Filters.Categories)
                 {
                     <a asp-action="Index" asp-route-categoryId="@cat.Id" asp-route-sortBy="@Model.Filters.SortBy"
+                       asp-route-searchTerm="@Model.Filters.SearchTerm"
                        class="filter-option @(Model.Filters.SelectedCategoryId == cat.Id ? "active" : "")"
                        style="text-decoration:none;color:inherit">
                         @cat.Name <span style="margin-left:auto;color:var(--gray-400)">@cat.ProductCount</span>
@@ -39,6 +41,7 @@
                 @foreach (var col in Model.Filters.Collections)
                 {
                     <a asp-action="Index" asp-route-collectionId="@col.Id" asp-route-sortBy="@Model.Filters.SortBy"
+                       asp-route-searchTerm="@Model.Filters.SearchTerm"
                        class="filter-option @(Model.Filters.SelectedCollectionId == col.Id ? "active" : "")"
                        style="text-decoration:none;color:inherit">
                         @col.Name
@@ -51,7 +54,18 @@
 
     <main>
         <div class="shop-toolbar">
-            <p class="results-count">Showing <strong>@Model.Products.Count</strong> of @Model.TotalCount items</p>
+            <p class="results-count">
+                Showing <strong>@Model.Products.Count</strong> of @Model.TotalCount items
+                @if (!string.IsNullOrWhiteSpace(Model.Filters.SearchTerm))
+                {
+                    <span>for "@Model.Filters.SearchTerm"</span>
+                    <a asp-action="Index"
+                       asp-route-categoryId="@Model.Filters.SelectedCategoryId"
+                       asp-route-collectionId="@Model.Filters.SelectedCollectionId"
+                       asp-route-sortBy="@Model.Filters.SortBy"
+                       style="margin-left:10px;color:var(--camel);text-decoration:underline">Clear search</a>
+                }
+            </p>
             <div class="toolbar-right">
                 <select class="sort-select" onchange="changeSorting(this.value)">
                     <option value="featured" selected="@(Model.Filters.SortBy == "featured")">Featured</option>
@@ -83,9 +97,10 @@
                     @for (int i = 1; i <= Model.TotalPages; i++)
                     {
                         <a asp-action="Index" asp-route-page="@i"
-                           asp-route-categoryId="@Model.Filters.SelectedCategoryId"
-                           asp-route-collectionId="@Model.Filters.SelectedCollectionId"
-                           asp-route-sortBy="@Model.Filters.SortBy"
+                            asp-route-categoryId="@Model.Filters.SelectedCategoryId"
+                            asp-route-collectionId="@Model.Filters.SelectedCollectionId"
+                            asp-route-searchTerm="@Model.Filters.SearchTerm"
+                            asp-route-sortBy="@Model.Filters.SortBy"
                            style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;
                             border:1px solid @(i == Model.CurrentPage ? "var(--black)" : "var(--gray-200)");
                             background:@(i == Model.CurrentPage ? "var(--black)" : "transparent");

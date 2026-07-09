@@ -78,7 +78,12 @@
             </div>
             <a asp-controller="Home" asp-action="Index" class="logo">NOVA</a>
             <div class="nav-icons">
-                <i class="fa fa-search"></i>
+                <form class="nav-search" asp-controller="Shop" asp-action="Index" method="get" role="search">
+                    <input type="search" name="searchTerm" value='@Context.Request.Query["searchTerm"]' placeholder="Search" aria-label="Search products" />
+                    <button type="submit" aria-label="Search">
+                        <i class="fa fa-search"></i>
+                    </button>
+                </form>
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <a asp-controller="Order" asp-action="MyOrders" style="color:inherit;margin-right:12px" title="My Orders">

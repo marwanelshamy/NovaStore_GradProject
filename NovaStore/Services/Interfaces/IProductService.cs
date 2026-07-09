@@ -22,6 +22,6 @@ namespace NovaStore.Services.Interfaces
         Task<ProductDetailViewModel?> GetDetailBySlugAsync(string slug);
         Task<CollectionListViewModel> GetCollectionListAsync();
         Task<CollectionDetailViewModel?> GetCollectionDetailAsync(string slug);
-        Task<ProductListViewModel> GetShopListAsync(int? categoryId, int? collectionId, string sortBy, int page, int pageSize);
+        Task<ProductListViewModel> GetShopListAsync(int? categoryId, int? collectionId, string? searchTerm, string sortBy, int page, int pageSize);
     }
 }
